@@ -9,14 +9,14 @@ import { fmtInt, fmtMinutes, fmtPct, fmtStars, pctChange } from "@/lib/format";
 import { formatRange, parsePeriod, PERIOD_LABEL, PREVIOUS_LABEL } from "@/lib/period";
 import { loadBrandOptions, loadDashboard, type Channel } from "@/server/services/dashboard";
 
-export const metadata: Metadata = { title: "Dashboard · Ekofeks CS" };
+export const metadata: Metadata = { title: "Dashboard · Synona" };
 
 export default function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
-        <p className="text-sm text-muted">Kinerja customer service semua channel, per brand dan per agent.</p>
+        <h1 className="font-display text-3xl font-bold tracking-tight">Dashboard</h1>
+        <p className="mt-1 text-sm text-muted">Kinerja customer service semua channel, per brand dan per agent.</p>
       </div>
       <Suspense fallback={<DashboardSkeleton />}>
         <DashboardContent searchParams={searchParams} />
@@ -44,14 +44,17 @@ async function DashboardContent({ searchParams }: { searchParams: PageProps<"/da
 
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex min-w-0 flex-wrap items-end justify-between gap-4">
         <DashboardFilters period={period} brandId={brandId} channel={channel} brands={brandOptions} />
         <p className="text-sm text-muted">
           {PERIOD_LABEL[period]}: {formatRange(range.start, range.end)}
         </p>
       </div>
 
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Ringkasan">
+      <section
+        className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4"
+        aria-label="Ringkasan"
+      >
         <KpiTile
           label="Total chat"
           value={fmtInt(cur.chats)}
@@ -86,31 +89,31 @@ async function DashboardContent({ searchParams }: { searchParams: PageProps<"/da
         />
       </section>
 
-      <section className="grid gap-4 lg:grid-cols-3">
-        <Card title="Volume chat" subtitle={`Per ${range.bucket === "hour" ? "jam" : range.bucket === "day" ? "hari" : "minggu"}`} className="lg:col-span-2">
+      <section className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+        <Card title="Volume chat" subtitle={`Per ${range.bucket === "hour" ? "jam" : range.bucket === "day" ? "hari" : "minggu"}`} className="xl:col-span-2">
           <div className="px-5 pb-5">
             <VolumeChart data={data.volume} />
           </div>
-        </Card>
-        <Card title="Rating customer" subtitle={`${fmtInt(cur.ratings)} rating · skala 1–5`}>
-          <div className="px-5 pb-5">
-            <RatingChart data={data.ratingDist} />
-          </div>
-        </Card>
-      </section>
-
-      <section className="grid gap-4 lg:grid-cols-3">
-        <Card title="Per brand" subtitle="Urut dari chat terbanyak" className="lg:col-span-2">
-          <BrandTable brands={data.brands} />
         </Card>
         <Card title="Trending" subtitle={`Topik yang naik dibanding ${prevLabel}`}>
           <TrendingList items={data.trending} previousLabel={prevLabel} />
         </Card>
       </section>
 
-      <Card title="Per agent" subtitle="FRT dihitung dalam jam kerja, dari pesan pertama customer sampai balasan pertama agent">
-        <AgentTable agents={data.agents} />
+      <Card title="Per brand" subtitle="Urut dari chat terbanyak">
+        <BrandTable brands={data.brands} />
       </Card>
+
+      <section className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+        <Card title="Per agent" subtitle="FRT dalam jam kerja, dari pesan pertama customer sampai balasan pertama agent" className="xl:col-span-2">
+          <AgentTable agents={data.agents} />
+        </Card>
+        <Card title="Rating customer" subtitle={`${fmtInt(cur.ratings)} rating, skala 1–5`}>
+          <div className="px-5 pb-5">
+            <RatingChart data={data.ratingDist} />
+          </div>
+        </Card>
+      </section>
     </>
   );
 }
@@ -127,9 +130,9 @@ function Card({
   children: React.ReactNode;
 }) {
   return (
-    <section className={`rounded-xl border border-border bg-surface ${className}`}>
+    <section className={`min-w-0 rounded-2xl border border-border bg-surface ${className}`}>
       <header className="px-5 pb-3 pt-4">
-        <h2 className="font-semibold">{title}</h2>
+        <h2 className="font-display text-lg font-semibold tracking-tight">{title}</h2>
         {subtitle && <p className="text-xs text-muted">{subtitle}</p>}
       </header>
       {children}
@@ -138,15 +141,11 @@ function Card({
 }
 
 function DashboardSkeleton() {
-  const block = "animate-pulse rounded-xl border border-border bg-surface";
+  const block = "animate-pulse rounded-2xl border border-border bg-surface";
   return (
     <div className="space-y-6" aria-busy="true" aria-label="Memuat dashboard">
       <div className="h-10 w-full max-w-xl animate-pulse rounded-lg bg-surface-muted" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className={`${block} h-36`} />
-        ))}
-      </div>
+      <div className={`${block} h-36`} />
       <div className="grid gap-4 lg:grid-cols-3">
         <div className={`${block} h-80 lg:col-span-2`} />
         <div className={`${block} h-80`} />

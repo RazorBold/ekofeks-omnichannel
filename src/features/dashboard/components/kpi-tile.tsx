@@ -11,9 +11,9 @@ type Props = {
 
 export function KpiTile({ label, value, detail, delta, previousLabel }: Props) {
   return (
-    <div className="rounded-xl border border-border bg-surface p-5">
+    <div className="bg-surface px-6 py-5">
       <p className="text-sm text-muted">{label}</p>
-      <p className="mt-2 text-3xl font-semibold tracking-tight">{value}</p>
+      <p className="mt-1.5 font-display text-[2.125rem] font-semibold leading-none tracking-tight">{value}</p>
       {detail && <p className="mt-1 text-sm text-muted">{detail}</p>}
       {delta && <Delta {...delta} previousLabel={previousLabel} />}
     </div>

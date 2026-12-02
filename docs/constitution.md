@@ -76,7 +76,9 @@ Alur di server: route (tipis) → validasi Zod → service → Drizzle. Route ti
 ## Desain
 
 - Token warna dan font di CSS variables (`globals.css`), bukan hardcode.
-- Font Geist dipasang dari paket `geist` (file font ikut di-bundle), bukan diunduh dari Google Fonts saat build.
+- Nama produk: **Synona**, logo huruf S di kotak hijau muda. Sidebar pine gelap (`--rail`), kanvas abu kehijauan.
+- Font: Bricolage Grotesque untuk judul dan angka besar (`font-display`), Geist untuk teks dan tabel. Keduanya dari paket npm (`@fontsource-variable/bricolage-grotesque`, `geist`), bukan Google Fonts saat build.
+- Warna grafik: slot 1 biru = WhatsApp, slot 2 oranye = Email (palet tervalidasi). Merah hanya untuk kondisi buruk (rating 1–2, CSAT rendah) dan selalu disertai ikon atau teks.
 - Tampilan kerja yang padat dan tenang: inbox dan dashboard dibuka seharian, jadi hindari gradien, animasi berlebihan, dan emoji sebagai ikon.
 
 ## Dilarang

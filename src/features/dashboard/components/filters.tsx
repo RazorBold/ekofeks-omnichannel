@@ -31,8 +31,8 @@ export function DashboardFilters({ period, brandId, channel, brands }: Props) {
     "h-9 rounded-md border border-border bg-surface px-3 text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
   return (
-    <div className="flex flex-wrap items-center gap-3" aria-busy={pending}>
-      <div className="flex rounded-lg border border-border bg-surface p-0.5" role="tablist" aria-label="Periode">
+    <div className="flex min-w-0 max-w-full flex-wrap items-center gap-3" aria-busy={pending}>
+      <div className="flex w-full rounded-lg border border-border bg-surface p-0.5 sm:w-auto" role="tablist" aria-label="Periode">
         {PERIODS.map((p) => (
           <Link
             key={p}
@@ -40,11 +40,12 @@ export function DashboardFilters({ period, brandId, channel, brands }: Props) {
             scroll={false}
             role="tab"
             aria-selected={p === period}
-            className={`rounded-md px-3 py-1.5 text-sm transition-colors ${
-              p === period ? "bg-foreground text-background" : "text-muted hover:text-foreground"
+            className={`flex-1 whitespace-nowrap rounded-md px-2 py-1.5 text-center text-sm transition-colors sm:flex-none sm:px-3 ${
+              p === period ? "bg-rail font-medium text-rail-text" : "text-muted hover:text-foreground"
             }`}
           >
-            {PERIOD_LABEL[p]}
+            <span className="sm:hidden">{PERIOD_LABEL[p].replace(" ini", "")}</span>
+            <span className="hidden sm:inline">{PERIOD_LABEL[p]}</span>
           </Link>
         ))}
       </div>

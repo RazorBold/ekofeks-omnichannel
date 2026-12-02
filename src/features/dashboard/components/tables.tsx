@@ -25,7 +25,7 @@ function ShareBar({ value, max }: { value: number; max: number }) {
   );
 }
 
-const th = "px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-muted";
+const th = "whitespace-nowrap px-4 py-2.5 text-left text-xs font-medium text-muted";
 const thNum = `${th} text-right`;
 const td = "px-4 py-3 align-top";
 const tdNum = `${td} text-right tabular-nums`;
@@ -36,7 +36,7 @@ export function BrandTable({ brands }: { brands: DashboardData["brands"] }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
-        <thead className="border-b border-border">
+        <thead className="border-y border-border bg-surface-muted">
           <tr>
             <th className={th}>Brand</th>
             <th className={thNum}>Chat</th>
@@ -51,7 +51,7 @@ export function BrandTable({ brands }: { brands: DashboardData["brands"] }) {
             <tr key={b.id}>
               <td className={td}>
                 <p className="font-medium">{b.name}</p>
-                <p className="text-xs text-muted">{b.principal}</p>
+                <p className="whitespace-nowrap text-xs text-muted">{b.principal}</p>
               </td>
               <td className={`${tdNum} w-32`}>
                 {fmtInt(b.chats)}
@@ -62,7 +62,7 @@ export function BrandTable({ brands }: { brands: DashboardData["brands"] }) {
               </td>
               <td className={tdNum}>{fmtStars(b.avgStars)}</td>
               <td className={tdNum}>{fmtMinutes(b.frtMedian)}</td>
-              <td className={`${td} text-muted`}>{b.topTopic ?? "—"}</td>
+              <td className={`${td} whitespace-nowrap text-muted`}>{b.topTopic ?? "—"}</td>
             </tr>
           ))}
         </tbody>
@@ -76,7 +76,7 @@ export function AgentTable({ agents }: { agents: DashboardData["agents"] }) {
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
-        <thead className="border-b border-border">
+        <thead className="border-y border-border bg-surface-muted">
           <tr>
             <th className={th}>Agent</th>
             <th className={thNum}>Chat</th>
@@ -89,7 +89,7 @@ export function AgentTable({ agents }: { agents: DashboardData["agents"] }) {
         <tbody className="divide-y divide-border">
           {agents.map((a) => (
             <tr key={a.id}>
-              <td className={`${td} font-medium`}>{a.name}</td>
+              <td className={`${td} whitespace-nowrap font-medium`}>{a.name}</td>
               <td className={tdNum}>{fmtInt(a.chats)}</td>
               <td className={tdNum}>{fmtMinutes(a.frtAvg)}</td>
               <td className={tdNum}>{fmtMinutes(a.frtMedian)}</td>

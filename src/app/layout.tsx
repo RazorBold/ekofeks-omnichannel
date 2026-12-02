@@ -4,8 +4,8 @@ import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Ekofeks CS",
-  description: "Inbox omnichannel dan dashboard customer service Ekofeks",
+  title: "Synona",
+  description: "Synona — inbox omnichannel dan dashboard customer service untuk Ekofeks",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

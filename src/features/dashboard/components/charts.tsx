@@ -53,7 +53,7 @@ export function VolumeChart({ data }: { data: { label: string; whatsapp: number;
           <span className="size-2.5 rounded-sm bg-series-2" aria-hidden /> Email
         </span>
       </div>
-      <div className="h-64">
+      <div className="h-64 w-full min-w-0 overflow-hidden">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: -16 }} barCategoryGap="20%">
             <CartesianGrid vertical={false} stroke="var(--grid)" />
@@ -82,7 +82,7 @@ export function VolumeChart({ data }: { data: { label: string; whatsapp: number;
 export function RatingChart({ data }: { data: { score: number; count: number }[] }) {
   const rows = [...data].reverse().map((d) => ({ ...d, label: `${d.score} ★` }));
   return (
-    <div className="h-56">
+    <div className="h-56 w-full min-w-0 overflow-hidden">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={rows} layout="vertical" margin={{ top: 0, right: 16, bottom: 0, left: -8 }} barCategoryGap="22%">
           <XAxis type="number" hide allowDecimals={false} />
