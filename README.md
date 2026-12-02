@@ -4,7 +4,18 @@ Sistem customer service omnichannel untuk distributor Ekofeks: satu inbox untuk 
 
 ## Status
 
-Prototipe. Sudah ada: schema database, data dummy, rumus metrik (dites), dan halaman **dashboard** (`/dashboard`). Belum: inbox + simulator chat, manajemen brand & agent, login.
+Prototipe dengan data dummy. Semua menu sudah bisa dipakai:
+
+| Menu | Isi |
+| --- | --- |
+| Dashboard | KPI, volume chat, CSAT, FRT, trending, tabel per brand dan per agent, filter periode |
+| Inbox | Antrean, chat milik saya, balas, ambil, tutup dengan label topik, rating, pindahkan chat (supervisor), **Simulasi chat masuk** |
+| Percakapan | Semua chat dengan pencarian dan filter, halaman detail |
+| Brand & principal | Tambah/ubah brand, urutan menu WhatsApp, principal dan email laporan |
+| Agent | Tambah/ubah staff, peran, brand yang dipegang, batas chat aktif, status online |
+| Pengaturan | Jam kerja, batas peringatan antrean, teks pesan otomatis, label topik |
+
+Belum ada login: pilih identitas lewat **Masuk sebagai** di bawah sidebar. WhatsApp asli belum disambungkan; chat masuk lewat simulator.
 
 ## Deploy ke Vercel + Neon
 

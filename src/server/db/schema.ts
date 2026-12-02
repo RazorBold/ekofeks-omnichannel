@@ -4,6 +4,7 @@ import {
   check,
   index,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   primaryKey,
@@ -184,3 +185,13 @@ export const ratings = pgTable(
     check("ratings_score_range", sql`${t.score} between 1 and 5`),
   ],
 );
+
+/** Pengaturan aplikasi (jam kerja, batas peringatan, teks menu). Satu baris per kunci. */
+export const settings = pgTable("settings", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+});
