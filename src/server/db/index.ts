@@ -5,19 +5,23 @@ import { Pool } from "pg";
 
 import * as schema from "./schema";
 
-const url = process.env.DATABASE_URL;
-if (!url) {
-  throw new Error("DATABASE_URL belum diisi. Salin .env.example ke .env.local lalu isi connection string Neon.");
+function createDb() {
+  const url = process.env.DATABASE_URL;
+  if (!url) {
+    throw new Error("DATABASE_URL belum diisi. Salin .env.example ke .env.local lalu isi connection string Neon.");
+  }
+  // Neon lewat driver HTTP serverless (cocok untuk Vercel); Postgres lokal lewat node-postgres.
+  if (url.includes("neon.tech")) return drizzleNeon(neon(url), { schema });
+  return drizzlePg(new Pool({ connectionString: url }), { schema });
 }
 
-/**
- * Neon dipakai lewat driver HTTP serverless (cocok untuk Vercel).
- * Postgres lokal (untuk test/dev tanpa internet) dipakai lewat node-postgres.
- */
-const isNeon = url.includes("neon.tech");
+type Db = ReturnType<typeof createDb>;
+let instance: Db | undefined;
 
-export const db = isNeon
-  ? drizzleNeon(neon(url), { schema })
-  : drizzlePg(new Pool({ connectionString: url }), { schema });
+/** Koneksi dibuat saat pertama dipakai, bukan saat file di-import (supaya build tidak butuh DATABASE_URL). */
+export function getDb(): Db {
+  instance ??= createDb();
+  return instance;
+}
 
 export { schema };

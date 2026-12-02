@@ -1,26 +1,72 @@
 @import "tailwindcss";
 
+/*
+ * Token desain. Warna grafik mengikuti palet tervalidasi (slot 1 biru, slot 2 oranye),
+ * dengan langkah terpisah untuk mode gelap.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  color-scheme: light;
+  --background: #f6f6f4;
+  --surface: #ffffff;
+  --surface-muted: #f0f0ed;
+  --border: #e3e3df;
+  --foreground: #1b1b19;
+  --muted: #6b6b66;
+  --accent: #1f5fbf;
+  --accent-soft: #e6eefb;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --series-1: #257de0; /* WhatsApp */
+  --series-2: #f47230; /* Email */
+  --grid: #ececea;
+
+  --good: #12813a;
+  --bad: #c43536;
+  --warn: #9a6400;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: dark;
+    --background: #121211;
+    --surface: #1a1a19;
+    --surface-muted: #232321;
+    --border: #2e2e2b;
+    --foreground: #ececea;
+    --muted: #9c9c96;
+    --accent: #6ea3ef;
+    --accent-soft: #1d2a3d;
+
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --grid: #2a2a28;
+
+    --good: #3cc35a;
+    --bad: #eb6263;
+    --warn: #e0a33a;
   }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --color-warn: var(--warn);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
+  font-feature-settings: "tnum" 1;
 }

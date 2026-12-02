@@ -4,7 +4,7 @@ Sistem customer service omnichannel untuk distributor Ekofeks: satu inbox untuk 
 
 ## Status
 
-Prototipe, tahap fondasi: kerangka Next.js, schema database, data dummy, dan rumus metrik (sudah dites). Inbox, dashboard, dan manajemen brand belum dibuat.
+Prototipe. Sudah ada: schema database, data dummy, rumus metrik (dites), dan halaman **dashboard** (`/dashboard`). Belum: inbox + simulator chat, manajemen brand & agent, login.
 
 ## Menjalankan di laptop
 
@@ -14,7 +14,7 @@ Butuh Node 22+ dan pnpm 10.
 pnpm install
 cp .env.example .env.local   # isi DATABASE_URL dengan connection string Neon
 pnpm db:migrate              # buat tabel
-pnpm db:seed                 # isi data dummy (10 brand, 12 staff, ±6.500 chat 90 hari)
+pnpm db:seed                 # isi data dummy (10 brand, 12 staff, ±14.000 chat 200 hari)
 pnpm dev                     # buka http://localhost:3000
 ```
 

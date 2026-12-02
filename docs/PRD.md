@@ -175,6 +175,17 @@ Urutan ini masih usulan. Tanggal ditetapkan di dokumen plan, dan tiap tahap ditu
 - [ ] Riwayat chat dari sistem lama perlu diimpor atau mulai dari nol?
 - [ ] Format laporan apa yang biasa diminta principal?
 
+Sampai pertanyaan di atas dijawab, prototipe memakai asumsi dummy berikut:
+
+| Pertanyaan | Asumsi prototipe |
+| --- | --- |
+| Alasan meninggalkan vendor lama | Belum dipakai; dibahas sebelum spec final |
+| Batas peringatan supervisor | 5 menit |
+| Jam kerja CS | Senin–Sabtu 08.00–17.00 WIB |
+| Nomor WhatsApp | Nomor tes dari Meta selama prototipe |
+| Riwayat chat lama | Mulai dari nol, diisi data dummy |
+| Format laporan principal | Ringkasan bulanan per principal (unduh Excel/PDF) |
+
 ## Referensi
 
 - [Whiteboard alur sistem](https://claude.ai/artifact/SxdhLPcwVSsrHgtoLb8JgL)

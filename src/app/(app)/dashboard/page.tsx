@@ -1,0 +1,156 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+
+import { AgentTable, BrandTable, TrendingList } from "@/features/dashboard/components/tables";
+import { RatingChart, VolumeChart } from "@/features/dashboard/components/charts";
+import { DashboardFilters } from "@/features/dashboard/components/filters";
+import { KpiTile } from "@/features/dashboard/components/kpi-tile";
+import { fmtInt, fmtMinutes, fmtPct, fmtStars, pctChange } from "@/lib/format";
+import { formatRange, parsePeriod, PERIOD_LABEL, PREVIOUS_LABEL } from "@/lib/period";
+import { loadBrandOptions, loadDashboard, type Channel } from "@/server/services/dashboard";
+
+export const metadata: Metadata = { title: "Dashboard · Ekofeks CS" };
+
+export default function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
+        <p className="text-sm text-muted">Kinerja customer service semua channel, per brand dan per agent.</p>
+      </div>
+      <Suspense fallback={<DashboardSkeleton />}>
+        <DashboardContent searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+}
+
+const CHANNELS: Channel[] = ["whatsapp", "email"];
+const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+
+async function DashboardContent({ searchParams }: { searchParams: PageProps<"/dashboard">["searchParams"] }) {
+  const params = await searchParams;
+  const period = parsePeriod(params.periode);
+  const brandOptions = await loadBrandOptions();
+  const brandParam = first(params.brand);
+  const brandId = brandOptions.some((b) => b.id === brandParam) ? brandParam : undefined;
+  const channelParam = first(params.channel);
+  const channel = CHANNELS.find((c) => c === channelParam);
+
+  const data = await loadDashboard({ period, brandId, channel });
+  const { current: cur, previous: prev, range } = data;
+  const prevLabel = PREVIOUS_LABEL[period];
+  const csatDelta = cur.csat != null && prev.csat != null ? cur.csat - prev.csat : null;
+
+  return (
+    <>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <DashboardFilters period={period} brandId={brandId} channel={channel} brands={brandOptions} />
+        <p className="text-sm text-muted">
+          {PERIOD_LABEL[period]}: {formatRange(range.start, range.end)}
+        </p>
+      </div>
+
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Ringkasan">
+        <KpiTile
+          label="Total chat"
+          value={fmtInt(cur.chats)}
+          detail={data.byChannel.map((c) => `${c.channel === "whatsapp" ? "WA" : "Email"} ${fmtInt(c.chats)}`).join(" · ")}
+          delta={{ value: pctChange(cur.chats, prev.chats), unit: "%", goodWhen: "up" }}
+          previousLabel={prevLabel}
+        />
+        <KpiTile
+          label="CSAT"
+          value={fmtPct(cur.csat)}
+          detail={`Rata-rata ${fmtStars(cur.avgStars)} bintang dari ${fmtInt(cur.ratings)} rating`}
+          delta={{ value: csatDelta, unit: "poin", goodWhen: "up" }}
+          previousLabel={prevLabel}
+        />
+        <KpiTile
+          label="First response time"
+          value={fmtMinutes(cur.frtAvg)}
+          detail={`Median ${fmtMinutes(cur.frtMedian)} · jam kerja`}
+          delta={{ value: pctChange(cur.frtAvg, prev.frtAvg), unit: "%", goodWhen: "down" }}
+          previousLabel={prevLabel}
+        />
+        <KpiTile
+          label="Rating terisi"
+          value={fmtPct(cur.responseRate)}
+          detail={`${fmtInt(cur.ratings)} dari ${fmtInt(cur.closed)} chat ditutup`}
+          delta={{
+            value: cur.responseRate != null && prev.responseRate != null ? cur.responseRate - prev.responseRate : null,
+            unit: "poin",
+            goodWhen: "up",
+          }}
+          previousLabel={prevLabel}
+        />
+      </section>
+
+      <section className="grid gap-4 lg:grid-cols-3">
+        <Card title="Volume chat" subtitle={`Per ${range.bucket === "hour" ? "jam" : range.bucket === "day" ? "hari" : "minggu"}`} className="lg:col-span-2">
+          <div className="px-5 pb-5">
+            <VolumeChart data={data.volume} />
+          </div>
+        </Card>
+        <Card title="Rating customer" subtitle={`${fmtInt(cur.ratings)} rating · skala 1–5`}>
+          <div className="px-5 pb-5">
+            <RatingChart data={data.ratingDist} />
+          </div>
+        </Card>
+      </section>
+
+      <section className="grid gap-4 lg:grid-cols-3">
+        <Card title="Per brand" subtitle="Urut dari chat terbanyak" className="lg:col-span-2">
+          <BrandTable brands={data.brands} />
+        </Card>
+        <Card title="Trending" subtitle={`Topik yang naik dibanding ${prevLabel}`}>
+          <TrendingList items={data.trending} previousLabel={prevLabel} />
+        </Card>
+      </section>
+
+      <Card title="Per agent" subtitle="FRT dihitung dalam jam kerja, dari pesan pertama customer sampai balasan pertama agent">
+        <AgentTable agents={data.agents} />
+      </Card>
+    </>
+  );
+}
+
+function Card({
+  title,
+  subtitle,
+  className = "",
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className={`rounded-xl border border-border bg-surface ${className}`}>
+      <header className="px-5 pb-3 pt-4">
+        <h2 className="font-semibold">{title}</h2>
+        {subtitle && <p className="text-xs text-muted">{subtitle}</p>}
+      </header>
+      {children}
+    </section>
+  );
+}
+
+function DashboardSkeleton() {
+  const block = "animate-pulse rounded-xl border border-border bg-surface";
+  return (
+    <div className="space-y-6" aria-busy="true" aria-label="Memuat dashboard">
+      <div className="h-10 w-full max-w-xl animate-pulse rounded-lg bg-surface-muted" />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className={`${block} h-36`} />
+        ))}
+      </div>
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className={`${block} h-80 lg:col-span-2`} />
+        <div className={`${block} h-80`} />
+      </div>
+    </div>
+  );
+}

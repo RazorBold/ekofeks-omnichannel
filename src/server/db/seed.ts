@@ -1,6 +1,6 @@
 /**
  * Data dummy untuk prototipe: 4 principal, 10 brand fiktif, 12 staff, ±600 customer,
- * dan percakapan 90 hari terakhir lengkap dengan pesan, label topik, dan rating.
+ * dan percakapan 200 hari terakhir lengkap dengan pesan, label topik, dan rating.
  *
  * Jalankan: pnpm db:seed   (menghapus data demo lama dulu, data non-demo tidak disentuh)
  * Semua baris diberi is_demo = true.
@@ -13,7 +13,7 @@ import { fakerID_ID as faker } from "@faker-js/faker";
 
 type Channel = "whatsapp" | "email";
 
-const DAYS = 90;
+const DAYS = 200;
 const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
 const OPEN_HOUR = 8;
 const CLOSE_HOUR = 17;
@@ -174,7 +174,8 @@ function chunk<T>(rows: T[], size: number): T[][] {
 // ---------- main ----------
 
 async function main() {
-  const { db, schema } = await import("./index");
+  const { getDb, schema } = await import("./index");
+  const db = getDb();
   const { eq, inArray } = await import("drizzle-orm");
   const s = schema;
 
