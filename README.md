@@ -1,10 +1,19 @@
-# Ekofeks Omnichannel CS
+# Synona — Omnichannel CS untuk Ekofeks
 
 Sistem customer service omnichannel untuk distributor Ekofeks: satu inbox untuk WhatsApp dan email (fase 1), lalu Instagram, web chat, dan TikTok (fase 2). Chat dibagi ke agent per brand, rating diisi langsung di dalam chat, dan ada dashboard monitoring per brand, principal, dan agent.
 
 ## Status
 
 Prototipe. Sudah ada: schema database, data dummy, rumus metrik (dites), dan halaman **dashboard** (`/dashboard`). Belum: inbox + simulator chat, manajemen brand & agent, login.
+
+## Deploy ke Vercel + Neon
+
+1. Vercel → **Add New → Project** → import repo ini. Framework otomatis terdeteksi (Next.js). Klik **Deploy**.
+2. Di project Vercel → tab **Storage** → **Create Database** → pilih **Neon** → region Singapore → hubungkan ke project. `DATABASE_URL` terisi otomatis.
+3. Tab **Deployments** → titik tiga di deploy terakhir → **Redeploy**. Saat build, tabel dibuat otomatis (`scripts/migrate-if-db.mjs`).
+4. Buka `/dashboard` → klik **Isi data contoh**.
+
+Opsional: isi `DEMO_RESEED_TOKEN` untuk bisa mengisi ulang data contoh lewat `POST /api/demo/seed` dengan header `x-demo-token`.
 
 ## Menjalankan di laptop
 

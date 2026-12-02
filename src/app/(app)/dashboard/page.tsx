@@ -5,8 +5,10 @@ import { AgentTable, BrandTable, TrendingList } from "@/features/dashboard/compo
 import { RatingChart, VolumeChart } from "@/features/dashboard/components/charts";
 import { DashboardFilters } from "@/features/dashboard/components/filters";
 import { KpiTile } from "@/features/dashboard/components/kpi-tile";
+import { SeedButton } from "@/features/dashboard/components/seed-button";
 import { fmtInt, fmtMinutes, fmtPct, fmtStars, pctChange } from "@/lib/format";
 import { formatRange, parsePeriod, PERIOD_LABEL, PREVIOUS_LABEL } from "@/lib/period";
+import { isDatabaseEmpty } from "@/server/db/demo-seed";
 import { loadBrandOptions, loadDashboard, type Channel } from "@/server/services/dashboard";
 
 export const metadata: Metadata = { title: "Dashboard · Synona" };
@@ -30,6 +32,10 @@ const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v
 
 async function DashboardContent({ searchParams }: { searchParams: PageProps<"/dashboard">["searchParams"] }) {
   const params = await searchParams;
+
+  if (!process.env.DATABASE_URL) return <SetupNotice />;
+  if (await isDatabaseEmpty()) return <EmptyDatabase />;
+
   const period = parsePeriod(params.periode);
   const brandOptions = await loadBrandOptions();
   const brandParam = first(params.brand);
@@ -137,6 +143,32 @@ function Card({
       </header>
       {children}
     </section>
+  );
+}
+
+function SetupNotice() {
+  return (
+    <div className="max-w-2xl rounded-2xl border border-border bg-surface p-6">
+      <h2 className="font-display text-lg font-semibold">Database belum terhubung</h2>
+      <p className="mt-2 text-sm text-muted">
+        Isi environment variable <code className="rounded bg-surface-muted px-1">DATABASE_URL</code> dengan connection
+        string Neon, lalu deploy ulang. Di Vercel: Project → Settings → Environment Variables, atau tambahkan Neon lewat
+        tab Storage.
+      </p>
+    </div>
+  );
+}
+
+function EmptyDatabase() {
+  return (
+    <div className="max-w-2xl rounded-2xl border border-border bg-surface p-6">
+      <h2 className="font-display text-lg font-semibold">Database masih kosong</h2>
+      <p className="mt-2 mb-5 text-sm text-muted">
+        Isi dengan data contoh supaya dashboard bisa dicoba: 10 brand fiktif dari 4 principal, 12 staff, dan chat
+        WhatsApp dan email selama 200 hari terakhir. Data contoh ditandai dan bisa dihapus nanti.
+      </p>
+      <SeedButton />
+    </div>
   );
 }
 

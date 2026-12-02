@@ -2,14 +2,13 @@
  * Data dummy untuk prototipe: 4 principal, 10 brand fiktif, 12 staff, ±600 customer,
  * dan percakapan 200 hari terakhir lengkap dengan pesan, label topik, dan rating.
  *
- * Jalankan: pnpm db:seed   (menghapus data demo lama dulu, data non-demo tidak disentuh)
- * Semua baris diberi is_demo = true.
+ * Dipakai oleh `pnpm db:seed` (scripts/seed.ts) dan tombol "Isi data contoh" di dashboard.
+ * Menghapus data demo lama dulu; data non-demo tidak disentuh. Semua baris diberi is_demo = true.
  */
-import { config } from "dotenv";
-config({ path: ".env.local" });
-config();
-
 import { fakerID_ID as faker } from "@faker-js/faker";
+import { eq, inArray } from "drizzle-orm";
+
+import { getDb, schema } from "./index";
 
 type Channel = "whatsapp" | "email";
 
@@ -19,7 +18,6 @@ const OPEN_HOUR = 8;
 const CLOSE_HOUR = 17;
 const MINUTE = 60_000;
 
-faker.seed(20261202);
 
 const PRINCIPALS = [
   { key: "sinar", name: "PT Sinar Rasa Nusantara", contactEmail: "laporan@sinarrasa.example" },
@@ -173,13 +171,13 @@ function chunk<T>(rows: T[], size: number): T[][] {
 
 // ---------- main ----------
 
-async function main() {
-  const { getDb, schema } = await import("./index");
+export type SeedResult = { brands: number; staff: number; customers: number; conversations: number; messages: number; ratings: number };
+
+export async function seedDemo(): Promise<SeedResult> {
+  faker.seed(20261202);
   const db = getDb();
-  const { eq, inArray } = await import("drizzle-orm");
   const s = schema;
 
-  console.log("Menghapus data demo lama...");
   const demoConvs = db.select({ id: s.conversations.id }).from(s.conversations).where(eq(s.conversations.isDemo, true));
   await db.delete(s.ratings).where(inArray(s.ratings.conversationId, demoConvs));
   await db.delete(s.messages).where(inArray(s.messages.conversationId, demoConvs));
@@ -191,7 +189,6 @@ async function main() {
   await db.delete(s.brands).where(eq(s.brands.isDemo, true));
   await db.delete(s.principals).where(eq(s.principals.isDemo, true));
 
-  console.log("Principal, brand, label...");
   const principalRows = await db
     .insert(s.principals)
     .values(PRINCIPALS.map((p) => ({ name: p.name, contactEmail: p.contactEmail, isDemo: true })))
@@ -220,7 +217,6 @@ async function main() {
     for (const l of inserted) labelId.set(l.name, l.id);
   }
 
-  console.log("Staff dan penugasan brand...");
   type AgentProfile = { name: string; medianFrtMin: number; quality: number; codes: string[] };
   const agentProfiles: AgentProfile[] = [
     { name: "Intan Permatasari", medianFrtMin: 2, quality: 0.95, codes: ["kopi-pagi", "teh-embun", "mie-sehati"] },
@@ -263,7 +259,6 @@ async function main() {
     for (const code of a.profile.codes) agentsByBrand.set(code, [...(agentsByBrand.get(code) ?? []), a]);
   }
 
-  console.log("Customer...");
   const customerValues = Array.from({ length: 600 }, (_, i) => {
     const first = faker.person.firstName();
     const last = faker.person.lastName();
@@ -280,7 +275,6 @@ async function main() {
     await Promise.all(chunk(customerValues, 300).map((rows) => db.insert(s.customers).values(rows).returning()))
   ).flat();
 
-  console.log("Percakapan, pesan, rating...");
   type ConvRow = typeof s.conversations.$inferInsert;
   type MsgRow = typeof s.messages.$inferInsert;
   type RatingRow = typeof s.ratings.$inferInsert;
@@ -436,14 +430,18 @@ async function main() {
   for (const rows of chunk(msgs, 2000)) await db.insert(s.messages).values(rows);
   for (const rows of chunk(ratingRows, 1000)) await db.insert(s.ratings).values(rows);
 
-  console.log(
-    `Selesai: ${brandRows.length} brand, ${staffRows.length} staff, ${customerRows.length} customer, ` +
-      `${convs.length} percakapan, ${msgs.length} pesan, ${ratingRows.length} rating.`,
-  );
-  process.exit(0);
+  return {
+    brands: brandRows.length,
+    staff: staffRows.length,
+    customers: customerRows.length,
+    conversations: convs.length,
+    messages: msgs.length,
+    ratings: ratingRows.length,
+  };
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+/** True bila belum ada brand sama sekali (database baru) */
+export async function isDatabaseEmpty(): Promise<boolean> {
+  const rows = await getDb().select({ id: schema.brands.id }).from(schema.brands).limit(1);
+  return rows.length === 0;
+}
